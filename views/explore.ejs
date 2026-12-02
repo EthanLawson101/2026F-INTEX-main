@@ -52,9 +52,6 @@
     .map-callout h2 { margin-bottom: 8px; }
     .pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 21px; border-radius: 999px; background: var(--forest); color: white; text-decoration: none; font-size: 13px; font-weight: 700; white-space: nowrap; }
     .pill:hover { background: #1f3b2a; }
-    footer { background: var(--forest); color: white; padding: 28px 0; font-size: 13px; line-height: 1.6; }
-    .footer-row, .footer-bottom { display: flex; justify-content: space-between; gap: 16px; }
-    .footer-bottom { border-top: 1px solid rgba(255,255,255,.25); padding-top: 12px; }
     @media (max-width: 800px) {
       .wrap { width: calc(100% - 32px); }
       .nav { position: relative; }
@@ -65,7 +62,7 @@
       .links .login { margin: 8px 0; }
       .page-intro { padding: 46px 0 32px; }
       .program-grid { grid-template-columns: 1fr; }
-      .map-callout .wrap, .footer-row, .footer-bottom { flex-direction: column; align-items: flex-start; }
+      .map-callout .wrap { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
@@ -86,21 +83,21 @@
       <h2 id="pillars-title">Our areas of work</h2>
       <div class="program-grid">
         <article class="program" id="education">
-          <img src="/images/Education%20-%202.JPG" alt="Students working together in a classroom" loading="lazy">
+          <img src="/images/education-2.jpg" alt="Students working together in a classroom" loading="lazy">
           <div class="program-copy">
             <h3>Education</h3>
             <p>Support opportunities to learn and develop skills.</p>
           </div>
         </article>
         <article class="program" id="basic-needs">
-          <img src="/images/Home%20Repair%20-%20After.JPG" alt="A home after repairs" loading="lazy">
+          <img src="/images/home-repair-after.jpg" alt="A home after repairs" loading="lazy">
           <div class="program-copy">
             <h3>Basic human needs</h3>
             <p>Support access to essentials such as clean water and shelter.</p>
           </div>
         </article>
         <article class="program" id="job-creation">
-          <img src="/images/Small%20business%20classes.JPG" alt="Participants in a small business class" loading="lazy">
+          <img src="/images/small-business-classes.jpg" alt="Participants in a small business class" loading="lazy">
           <div class="program-copy">
             <h3>Job creation</h3>
             <p>Help create local employment through small businesses.</p>
@@ -119,6 +116,6 @@
       </div>
     </section>
   </main>
-  <footer><div class="wrap"><div class="footer-row"><p><strong>Solomon Rise and Care Association</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a><br>+677 715 0132 &nbsp;·&nbsp; +677 756 6868</p></div><div class="footer-bottom"><span>Rising Together, Caring Forever</span><span>© Solomon Rise and Care Association</span></div></div></footer>
+  <%- include('partials/footer') %>
   </body>
 </html>

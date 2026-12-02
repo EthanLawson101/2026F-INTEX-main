@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0877ad">
+  <meta name="description" content="SRCA pilot field app for offline field updates.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SR&amp;C Field">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <title>SR&C Field Pilot</title>
+  <style>
+    :root{--blue:#084973;--teal:#078D8C;--green:#67944B;--orange:#F3620F;--yellow:#FFC20A;--green-light:#EAF1E4;--bg:#FAF7EF;--white:#fff;--ink:#263746;--muted:#586A70;--line:#E6E0D4;--amber:#735800;--amber-bg:#FFF4D0;--red:#953c36;--shadow:0 8px 24px rgba(8,73,115,.10)}
+    *{box-sizing:border-box}body{margin:0;background:#e8ece7;color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+    .login{display:grid;min-height:100dvh;place-items:center;padding:18px}.login-card{width:min(100%,380px);padding:22px;background:var(--white);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow)}.login-card h1{margin:0 0 6px;color:var(--green);font-size:22px}.login-card p{margin:0 0 18px;color:var(--muted);font-size:12px}.login-form{display:grid;gap:12px}.field{display:grid;gap:5px}.field label{font-size:12px;font-weight:700}.field input,.field select,.field textarea{width:100%;min-height:42px;padding:9px 10px;border:1px solid #bec8bf;border-radius:4px;background:white;color:var(--ink)}.field textarea{min-height:76px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #8da18e;outline-offset:1px}.pilot-credentials{margin:14px 0 0!important;padding:10px;border:1px solid var(--line);border-radius:4px;background:#f7f8f5;color:#465047!important;font-size:11px!important}.pilot-credentials strong{color:var(--green)}
+    .app{display:flex;flex-direction:column;width:min(100%,720px);min-height:100dvh;margin:auto;background:var(--bg);box-shadow:var(--shadow)}.app[hidden]{display:none!important}.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 15px;background:var(--green);color:white}.app-name{font-size:15px;font-weight:750}.top-right{display:flex;align-items:center;gap:9px}.staff{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.offline-badge{padding:4px 7px;border-radius:3px;background:#dce9d9;color:#23442e;font-size:9px;font-weight:800;letter-spacing:.04em}.offline-badge.offline{background:#f9e8c7;color:#684a15}.signout{padding:5px 7px;border:1px solid rgba(255,255,255,.5);border-radius:3px;background:transparent;color:white;font-size:10px}
+    main{flex:1;padding:16px 15px 80px}.screen{display:none}.screen.active{display:block}.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}.page-head h1{margin:0;color:var(--green);font-size:23px;line-height:1.1}.page-head p{margin:4px 0 0;color:var(--muted);font-size:11px}.button{min-height:40px;padding:8px 13px;border:1px solid var(--green);border-radius:4px;background:var(--green);color:white;font-size:12px;font-weight:750}.button.secondary{border-color:var(--line);background:white;color:var(--green)}.button.full{width:100%}
+    .panel{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:5px;background:white}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:14px;font-weight:750}.panel-title small{color:var(--muted);font-size:10px;font-weight:500}.agenda{display:grid;gap:0}.agenda label{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-top:1px solid #edf0ec;font-size:12px}.agenda label:first-child{border-top:0}.agenda input{width:17px;height:17px;margin:0;accent-color:var(--green)}.agenda .done span{text-decoration:line-through;color:var(--muted)}.start-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.start-row p{margin:0;color:var(--muted);font-size:11px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick{display:flex;min-height:72px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:12px;border:1px solid var(--line);border-radius:4px;background:white;color:var(--green);text-align:left}.quick strong{font-size:13px}.quick span{color:var(--muted);font-size:10px}.daily-note{width:100%;min-height:76px;padding:9px;border:1px solid var(--line);border-radius:4px;resize:vertical}.saved-msg{min-height:14px;margin:4px 0 0;color:var(--muted);font-size:10px}
+    .nav{position:fixed;z-index:6;right:0;bottom:0;left:0;display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}.nav-inner{display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,720px)}.nav button{display:grid;justify-items:center;gap:2px;padding:5px 2px;border:0;border-radius:3px;background:transparent;color:var(--muted);font-size:9px;font-weight:650}.nav button.active{background:var(--green-light);color:var(--green)}.nav .nav-mark{font-size:15px;font-weight:800}
+    .record-list{display:grid;gap:8px}.record{padding:12px;border:1px solid var(--line);border-radius:4px;background:white}.record-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.record h2{margin:0;color:var(--green);font-size:14px}.record p{margin:4px 0 0;color:var(--muted);font-size:10px}.record-meta{margin-top:8px;color:#495249;font-size:10px}.queue{padding:3px 6px;border-radius:3px;background:var(--amber-bg);color:var(--amber);font-size:9px;font-weight:750;white-space:nowrap}.empty{padding:22px 12px;border:1px dashed #bec8bf;border-radius:4px;background:white;color:var(--muted);font-size:12px;text-align:center}
+    .form-intro{margin:0 0 12px;color:var(--muted);font-size:11px}.form{display:grid;gap:11px;padding:14px;border:1px solid var(--line);border-radius:5px;background:#fff}.fields-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.section-label{margin:4px 0 0;padding-top:8px;border-top:1px solid #ecefeb;color:var(--green);font-size:12px;font-weight:750}.small{color:var(--muted);font-size:10px;font-weight:450}.photo-row{display:grid;gap:7px}.photo-input{font-size:11px}.consent{display:flex;align-items:flex-start;gap:7px;padding:9px;border:1px solid var(--line);border-radius:4px;background:#fafbf9;font-size:10px}.consent input{margin:1px 0 0}.preview{display:flex;flex-wrap:wrap;gap:5px}.preview img{width:54px;height:54px;object-fit:cover;border:1px solid var(--line);border-radius:3px}.location-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.location-text{color:var(--muted);font-size:10px}.form-actions{display:flex;gap:8px}.form-actions .button{flex:1}.status-message{min-height:16px;margin:0;color:var(--green);font-size:10px}.status-note{margin:7px 0 0;padding:9px;border-left:3px solid var(--green);background:#f4f7f3;color:var(--muted);font-size:10px}
+    .project-list,.resource-list{display:grid;gap:8px}.project-row,.resource-row{padding:12px;border:1px solid var(--line);border-radius:4px;background:white}.project-row strong,.resource-row strong{display:block;color:var(--green);font-size:12px}.project-row span,.resource-row span{color:var(--muted);font-size:10px}.photo-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.photo-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);border-radius:3px}.profile-meta{display:grid;grid-template-columns:100px 1fr;gap:8px;margin:0;font-size:11px}.profile-meta dt{color:var(--muted)}.profile-meta dd{margin:0;font-weight:650}
+    @media(min-width:700px){main{padding:22px 24px 85px}.nav{position:sticky;bottom:0}.page-head h1{font-size:26px}.panel{padding:16px}}
+    @media(max-width:390px){.staff{max-width:75px}.topbar{padding-inline:10px}.fields-2{grid-template-columns:1fr}.page-head{align-items:stretch;flex-direction:column}.page-head .button{width:100%}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    /* Friendly, field-first pilot styling */
+    body{background:#eaf2f3;color:var(--ink)}
+    .app{width:min(100%,520px);background:var(--bg);box-shadow:0 0 36px rgba(15,64,80,.08)}
+    .topbar{padding:10px 15px;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:8px;min-width:0}
+    .brand img{display:block;width:48px;height:30px;object-fit:contain}
+    .app-name{color:#0877ad;font-size:15px;letter-spacing:.02em}
+    .staff{color:var(--muted)}
+    .offline-badge{border-radius:999px;background:#e1f5e9;color:#17623c}
+    .offline-badge.offline{background:#fff0cd;color:#76520e}
+    .signout{border-color:#dce7e8;border-radius:999px;color:#36505d}
+    main{padding:18px 16px 94px}
+    .page-head{margin:2px 0 16px}
+    .page-head h1{color:#15394a;font-size:25px;letter-spacing:-.03em}
+    .page-head p{font-size:12px}
+    .button{border:0;border-radius:13px;background:#0877ad;box-shadow:0 3px 8px rgba(8,119,173,.18);font-size:12px}
+    .button.secondary{border:1px solid var(--line);background:#fff;box-shadow:none}
+    .panel,.form,.record,.project-row,.resource-row,.quick{border:1px solid #e3ebeb;border-radius:18px;box-shadow:0 4px 14px rgba(24,61,73,.045)}
+    .panel{margin:13px 0;padding:15px}
+    .panel-title{font-size:14px}
+    .panel-title small{font-size:11px}
+    .agenda label{padding:11px 0;font-size:12px}
+    .agenda input{accent-color:#0877ad}
+    .quick-grid{gap:10px}
+    .quick{min-height:78px;padding:13px;border-radius:16px}
+    .quick strong{color:#0877ad}
+    .quick span{font-size:11px}
+    .daily-note,.field input,.field select,.field textarea{border-color:#d6e2e4;border-radius:11px}
+    .form{padding:15px;border-radius:18px}
+    .field label{font-size:12px}
+    .consent{border-radius:11px}
+    .nav{padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:0;background:transparent}
+    .nav-inner{padding:5px;border:1px solid rgba(215,229,231,.9);border-radius:20px;background:rgba(255,255,255,.96);box-shadow:0 7px 22px rgba(16,63,86,.12)}
+    .nav button{min-height:44px;border-radius:14px;font-size:9px}
+    .nav button.active{background:#e8f5f8;color:#0877ad}
+    .nav .nav-mark{display:grid;width:21px;height:21px;place-items:center;border:1.5px solid currentColor;border-radius:7px;font-size:10px}
+    .hero-card{position:relative;overflow:hidden;margin:0 0 13px;padding:17px;border-radius:20px;background:linear-gradient(135deg,#0877ad,#0c91bc);color:white;box-shadow:0 8px 20px rgba(8,119,173,.2)}
+    .hero-card:after{position:absolute;right:-27px;bottom:-43px;width:145px;height:145px;border:20px solid rgba(255,255,255,.1);border-radius:50%;content:""}
+    .hero-kicker{margin:0 0 3px;color:#d8f4f8;font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+    .hero-title{margin:0;font-size:18px;line-height:1.2}
+    .hero-copy{max-width:270px;margin:5px 0 13px;color:#e5f7fb;font-size:11px}
+    .progress-meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:10px;font-weight:700}
+    .progress-track{height:8px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.3)}
+    .progress-fill{width:0;height:100%;border-radius:inherit;background:#ffd34a;transition:width .25s ease}
+    .progress-foot{margin:7px 0 0;color:#e5f7fb;font-size:10px}
+    .page-head .button{white-space:nowrap}
+    .login{background:radial-gradient(ellipse at 50% 10%,#d9f1f3 0,#eef5f5 45%,#eaf2f3 100%)}
+    .login-card{padding:25px 22px;border:1px solid #e3ebeb;border-radius:23px;box-shadow:0 12px 36px rgba(16,63,86,.12)}
+    .login-logo{display:block;width:min(100%,260px);height:120px;margin:0 auto 13px;object-fit:contain}
+    .login-card h1{margin:0 0 5px;color:#15394a;font-size:23px;letter-spacing:-.03em}
+    .login-card p{font-size:12px}
+    .pilot-credentials{border-radius:12px;background:#f2f8f8}
+    @media(min-width:700px){main{padding:22px 20px 92px}.nav{position:fixed}.page-head h1{font-size:27px}}
+    @media(max-width:390px){main{padding-inline:12px}.topbar{padding-inline:11px}.brand img{width:39px}.staff{max-width:65px}.page-head{align-items:center;flex-direction:row}.page-head .button{width:auto}.hero-card{padding:15px}}
+  
+    .faq-list{display:grid;gap:8px}.faq-list details{padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff}.faq-list summary{color:#15394a;font-size:12px;font-weight:750;cursor:pointer}.faq-list p{margin:9px 0 0;color:var(--muted);font-size:11px}.question-form{display:grid;gap:10px}.question-form textarea,.answer-form textarea{width:100%;min-height:78px;padding:10px;border:1px solid var(--line);border-radius:11px;resize:vertical}.question-note{margin:0;color:var(--muted);font-size:10px}.question-status{min-height:14px;margin:0;color:var(--green);font-size:10px}.admin-only{border-color:#b8dcea;background:#f0f9fb}.question-card{display:grid;gap:7px}.question-card .question-text{margin:0;color:var(--ink);font-size:12px;white-space:pre-wrap}.question-card .answer-text{padding:9px;border-radius:10px;background:#f0f8f8;color:#284b58;font-size:11px;white-space:pre-wrap}.question-card .question-meta{margin:0;color:var(--muted);font-size:10px}
+    .agenda-progress-meta{display:flex;justify-content:space-between;margin:0 0 6px;color:var(--muted);font-size:10px;font-weight:700}.agenda-track{height:7px;margin-bottom:4px;overflow:hidden;border-radius:99px;background:#e8eff0}.agenda-fill{width:0;height:100%;border-radius:inherit;background:#14945c;transition:width .2s ease}.admin-note{margin:-5px 0 12px;padding:10px 12px;border-radius:12px;background:#e8f1f4;color:#47616d;font-size:10px}.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.admin-stat{display:grid;gap:6px;padding:12px 10px;border:1px solid #d9e6e9;border-radius:15px;background:#fff}.admin-stat span{color:var(--muted);font-size:10px}.admin-stat strong{color:#17445e;font-size:22px}.admin-activity{padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#fff}.admin-activity strong{display:block;color:#17445e;font-size:12px}.admin-activity span{display:block;margin-top:3px;color:var(--muted);font-size:10px}.admin-mode .topbar{background:#17445e;color:#fff}.admin-mode .brand .app-name{color:#fff}.admin-mode .staff{color:#e5f3f6}.admin-mode .offline-badge{background:#d8f0df;color:#17623c}.admin-mode .signout{border-color:rgba(255,255,255,.5);color:#fff}.admin-mode .nav button.active{background:#e4eef2;color:#17445e}.admin-mode .hero-card{background:linear-gradient(135deg,#17445e,#246982)}.nav-inner.admin-nav{grid-template-columns:repeat(4,1fr)}.nav button[hidden]{display:none!important}
+    .contact-card p{margin:8px 0;color:var(--muted);font-size:12px}.contact-card p strong{color:#15394a}.contact-card a{color:#0877ad}.project-row{display:grid;gap:6px}.project-row .project-action{justify-self:start;margin-top:4px}
+    .photo-actions{display:flex;gap:8px;flex-wrap:wrap}.photo-actions .button{flex:1;min-width:130px}.photo-tile{position:relative;display:grid;gap:5px;width:78px}.photo-tile img{width:78px;height:78px;object-fit:cover;border:1px solid var(--line);border-radius:10px}.photo-remove{padding:4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#953c36;font-size:10px}
+  
+    /* SR&C website visual theme */
+    body{background:#FAF7EF;color:#263746}
+    .app{background:#FAF7EF;box-shadow:0 0 36px rgba(8,73,115,.08)}
+    .topbar{background:#084973;color:#fff;border-bottom:3px solid #078D8C}
+    .brand img{width:54px;height:34px}
+    .app-name{color:#fff;font-size:15px;letter-spacing:.04em}
+    .staff{color:#e8f1f2}
+    .offline-badge{background:#dcefdc;color:#315a31}
+    .offline-badge.offline{background:#FFF0C2;color:#684f00}
+    .signout{border-color:#b7cfda;color:#fff}
+    .page-head h1{color:#084973;text-transform:uppercase;letter-spacing:.01em;font-family:'Arial Narrow','Roboto Condensed',system-ui,sans-serif}
+    .page-head p,.form-intro,.question-note{color:#586A70}
+    .button{background:#078D8C;border-color:#078D8C;border-radius:6px;box-shadow:none}
+    .button:hover{background:#084973;border-color:#084973}
+    .button.secondary{border-color:#9ab3b3;background:#fff;color:#084973}
+    .panel,.form,.record,.project-row,.resource-row,.quick{border-color:#E6E0D4;border-radius:8px;box-shadow:0 3px 12px rgba(38,55,70,.045)}
+    .panel{background:#fff}
+    .panel-title{color:#084973}
+    .agenda label{border-color:#eee9df}
+    .agenda input{accent-color:#078D8C}
+    .agenda-fill{background:#078D8C}
+    .quick{background:#fff}
+    .quick strong,.record h2,.project-row strong,.resource-row strong{color:#084973}
+    .quick:active,.quick:hover{border-color:#078D8C;background:#E2F1EE}
+    .nav-inner{border-color:#E6E0D4}
+    .nav button.active{background:#E2F1EE;color:#078D8C}
+    .nav .nav-mark{border-radius:5px}
+    .hero-card{border-radius:10px;background:linear-gradient(125deg,#084973 0%,#078D8C 100%);box-shadow:0 8px 20px rgba(8,73,115,.16)}
+    .hero-kicker{color:#FFC20A}
+    .hero-title{font-family:'Arial Narrow','Roboto Condensed',system-ui,sans-serif}
+    .progress-fill{background:#FFC20A}
+    .field label{color:#084973}
+    .daily-note,.field input,.field select,.field textarea,.question-form textarea,.answer-form textarea{border-color:#c6d2cf;border-radius:5px;background:#fff;color:#263746}
+    .field input:focus,.field select:focus,.field textarea:focus,.question-form textarea:focus,.answer-form textarea:focus{outline:2px solid #078D8C;outline-offset:1px}
+    .section-label{color:#078D8C;border-color:#E6E0D4}
+    .consent{border-color:#E6E0D4;border-radius:5px;background:#FAF7EF}
+    .status-note{border-color:#078D8C;background:#E2F1EE}
+    .empty{border-color:#c6d2cf;background:#fff}
+    .faq-list details{border-color:#E6E0D4;border-radius:7px}
+    .faq-list summary{color:#084973}
+    .question-card .answer-text{background:#E2F1EE;color:#263746}
+    .contact-card a{color:#078D8C}
+    .admin-mode .topbar{background:#163B4F;border-bottom-color:#FFC20A}
+    .admin-mode .brand .app-name{color:#fff}
+    .admin-mode .hero-card{background:linear-gradient(125deg,#163B4F,#084973)}
+    .admin-mode .nav button.active{background:#E2F1EE;color:#084973}
+    .admin-stat,.admin-activity{border-color:#E6E0D4;border-radius:8px}
+    .admin-stat strong,.admin-activity strong{color:#084973}
+    .admin-note{border-left:3px solid #FFC20A;border-radius:4px;background:#F5EFDF;color:#586A70}
+    @media(max-width:390px){.brand img{width:44px}.page-head h1{font-size:23px}}
+  
+    /* Brand polish: match the SR&C website typography and simple square forms */
+    body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+    h1,h2,h3,.panel-title,.quick strong,.record h2,.project-row strong,.resource-row strong{font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif}
+    .login{background:linear-gradient(180deg,#E2F1EE 0,#FAF7EF 46%,#F5EFDF 100%)}
+    .login-card{border:1px solid #E6E0D4;border-top:4px solid #078D8C;border-radius:8px;box-shadow:0 10px 28px rgba(8,73,115,.10)}
+    .login-logo{width:min(100%,280px);height:132px;margin-bottom:12px;object-fit:contain}
+    .login-card h1{color:#084973;text-transform:uppercase;font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;letter-spacing:.015em}
+    .pilot-credentials{border-radius:5px;background:#F5EFDF;color:#586A70}
+    .topbar{box-shadow:0 3px 10px rgba(8,73,115,.12)}
+    .brand img{width:64px;height:37px}
+    .app-name{font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;font-size:16px;letter-spacing:.06em}
+    .page-head h1{font-size:27px}
+    .hero-title{font-size:20px;letter-spacing:.01em}
+    .button,.secondary,.nav button{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+    .button{border-radius:5px}
+    .panel,.form,.record,.project-row,.resource-row,.quick{border-radius:7px}
+    .progress-track{background:rgba(255,255,255,.28)}
+    @media(max-width:390px){.brand img{width:45px;height:30px}.app-name{font-size:14px}.login-logo{width:min(100%,250px);height:118px}}
+    @media(max-width:350px){.staff{display:none}}
+  
+    /* SR&C palette and clean sans-serif type */
+    body,button,input,select,textarea,h1,h2,h3,.panel-title,.quick strong,.record h2,.project-row strong,.resource-row strong,.login-card h1,.app-name{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+    body{background:#FAF7EF;color:#263746}
+    .topbar{background:#084973;border-bottom:4px solid #078D8C;color:#fff}
+    .app-name{color:#fff;font-weight:800;letter-spacing:.02em}
+    .page-head h1,.panel-title,.record h2,.project-row strong,.resource-row strong{color:#084973}
+    .button{background:#F3620F;border-color:#F3620F;color:#fff;font-weight:750;box-shadow:0 3px 8px rgba(243,98,15,.20)}
+    .button:hover{background:#d94f07;border-color:#d94f07}
+    .button.secondary,.secondary{border:1px solid #078D8C;background:#fff;color:#078D8C}
+    .button.secondary:hover,.secondary:hover{background:#E2F1EE}
+    .hero-card{background:linear-gradient(120deg,#084973 0%,#078D8C 100%)}
+    .hero-kicker{color:#FFC20A}
+    .progress-fill{background:#FFC20A}
+    .agenda-fill{background:#67944B}
+    .agenda input{accent-color:#67944B}
+    .status-note{border-left-color:#F3620F;background:#FFF3E9}
+    .section-label{color:#078D8C;border-top-color:#E6E0D4}
+    .quick{border-top:3px solid #078D8C;background:#fff}
+    .quick:nth-child(4n + 2){border-top-color:#67944B}
+    .quick:nth-child(4n + 3){border-top-color:#FFC20A}
+    .quick:nth-child(4n){border-top-color:#F3620F}
+    .quick strong{color:#084973}
+    .project-row:nth-child(4n + 1),.resource-row:nth-child(4n + 1){border-left:4px solid #078D8C}
+    .project-row:nth-child(4n + 2),.resource-row:nth-child(4n + 2){border-left:4px solid #67944B}
+    .project-row:nth-child(4n + 3),.resource-row:nth-child(4n + 3){border-left:4px solid #FFC20A}
+    .project-row:nth-child(4n),.resource-row:nth-child(4n){border-left:4px solid #F3620F}
+    .nav button.active{background:#E2F1EE;color:#078D8C}
+    .nav button:nth-child(1) .nav-mark{color:#F3620F}
+    .nav button:nth-child(2) .nav-mark{color:#078D8C}
+    .nav button:nth-child(3) .nav-mark{color:#67944B}
+    .nav button:nth-child(4) .nav-mark{color:#d99f00}
+    .nav button:nth-child(5) .nav-mark{color:#084973}
+    .login{background:linear-gradient(145deg,#E2F1EE 0%,#FAF7EF 55%,#F5EFDF 100%)}
+    .login-card{border-top:4px solid #F3620F}
+    .login-card h1{color:#084973}
+    .login-card .button{background:#F3620F;border-color:#F3620F}
+    .pilot-credentials{border-left:3px solid #078D8C;background:#E2F1EE}
+    .offline-badge{background:#EAF1E4;color:#426b34}
+    .offline-badge.offline{background:#FFF2C2;color:#735800}
+    .admin-mode .topbar{background:#084973;border-bottom-color:#FFC20A}
+    .admin-mode .hero-card{background:linear-gradient(120deg,#084973,#163B4F)}
+    .admin-mode .hero-kicker{color:#FFC20A}
+    .admin-mode .admin-note{border-left-color:#F3620F;background:#FFF3E9}
+    @media(max-width:390px){.page-head h1{font-size:24px}.button{box-shadow:none}}
+  
+    /* Softer website-matched headings */
+    body,button,input,select,textarea,h1,h2,h3,.panel-title,.quick strong,.record h2,.project-row strong,.resource-row strong,.login-card h1,.app-name{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+    }
+    .page-head h1{
+      color:#084973;font-size:30px;font-weight:750;line-height:1.12;
+      letter-spacing:-.035em;text-transform:none;
+    }
+    .hero-title{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:21px;font-weight:750;letter-spacing:-.025em}
+    .panel-title,.record h2,.project-row strong,.resource-row strong,.quick strong{
+      font-size:16px;font-weight:700;letter-spacing:-.015em;text-transform:none;
+    }
+    .login-card h1{font-size:25px;font-weight:750;letter-spacing:-.03em;text-transform:none}
+    .faq-list summary{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:700}
+    @media(max-width:390px){.page-head h1{font-size:27px}.panel-title,.record h2,.project-row strong,.resource-row strong,.quick strong{font-size:15px}}
+  
+    /* Page titles match the SR&C website Profile and Help headings */
+    .page-head h1{
+      color:#084973;
+      font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;
+      font-size:40px;
+      font-weight:800;
+      line-height:1;
+      letter-spacing:-.025em;
+      text-transform:none;
+    }
+    .login-card h1{
+      color:#084973;
+      font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;
+      font-weight:800;
+      text-transform:none;
+    }
+    @media(max-width:390px){.page-head h1{font-size:34px}}
+  
+    .agenda-edit-toggle{padding:7px 10px;border:1px solid #078D8C;border-radius:5px;background:#fff;color:#078D8C;font-size:12px;font-weight:700}
+    .agenda-edit-toggle:hover{background:#E2F1EE}
+    .agenda-editor{margin-top:12px;padding:12px;border:1px solid #E6E0D4;border-left:4px solid #F3620F;border-radius:6px;background:#FAF7EF}
+    .agenda-editor[hidden]{display:none}
+    .agenda-editor-note{margin:0 0 10px;color:#586A70;font-size:12px}
+    .agenda-edit-list{display:grid;gap:8px}
+    .agenda-edit-row{display:flex;align-items:center;gap:8px}
+    .agenda-edit-row input{flex:1;min-width:0;min-height:40px;padding:8px 10px;border:1px solid #c6d2cf;border-radius:5px;background:#fff;color:#263746;font:inherit}
+    .agenda-remove{padding:8px 9px;border:1px solid #F3620F;border-radius:5px;background:#fff;color:#c54a0a;font-size:12px;font-weight:650}
+    .agenda-editor-buttons{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+    .agenda-editor-buttons>div{display:flex;gap:7px}
+    .agenda-edit-message{min-height:16px;margin:8px 0 0;color:#c54a0a;font-size:12px}
+    @media(max-width:390px){.agenda-editor-buttons{align-items:stretch;flex-direction:column}.agenda-editor-buttons>div{display:grid;grid-template-columns:1fr 1fr}.agenda-edit-toggle{font-size:11px}}
+  
+    /* Give the workspace a visible teal brand surface */
+    :root{--bg:#E2F1EE}
+    body{background:#D8ECE8}
+    .app,main{background:#E2F1EE}
+    .panel,.form,.record,.project-row,.resource-row,.quick{background:#fff}
+    .nav{background:transparent}
+    .nav-inner{background:#fff}
+    .login{background:linear-gradient(145deg,#084973 0%,#078D8C 100%)}
+    .login-card{background:#fff}
+    .pilot-credentials{background:#E2F1EE}
+  
+    /* App-first phone layout: solid colors, edge-to-edge on phones */
+    body{min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#084973}
+    .login{width:min(390px,100vw);height:min(844px,calc(100dvh - 40px));min-height:600px;margin:auto;padding:18px;border:8px solid #163B4F;border-radius:36px;overflow:hidden;background:#078D8C}
+    .login-card{width:100%;max-width:340px}
+    .app{position:relative;width:min(390px,100vw);height:min(844px,calc(100dvh - 40px));min-height:600px;margin:auto;border:8px solid #163B4F;border-radius:36px;overflow-y:auto;overflow-x:hidden;background:#E2F1EE;box-shadow:0 20px 48px rgba(0,0,0,.24)}
+    .app[hidden]{display:none!important}
+    main{background:#E2F1EE;padding-bottom:100px}
+    .hero-card,.admin-mode .hero-card{background:#084973}
+    .login{background:#078D8C}
+    .nav{position:absolute;right:0;bottom:0;left:0;width:100%;background:transparent}
+    .nav-inner{width:100%;max-width:none}
+    @media(max-width:430px){
+      body{display:block;min-height:100dvh;background:#E2F1EE}
+      .login{width:100%;height:100dvh;min-height:100dvh;margin:0;padding:18px;border:0;border-radius:0;overflow:visible}
+      .app{width:100%;height:100dvh;min-height:100dvh;margin:0;border:0;border-radius:0;overflow-y:auto;overflow-x:hidden;box-shadow:none}
+      .nav{position:fixed;right:0;bottom:0;left:0;width:auto}
+    }
+  
+    /* Keep the tab bar fixed while only the page content scrolls */
+    .app{overflow:hidden}
+    main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;padding-bottom:112px}
+    .nav{position:absolute;z-index:10;right:0;bottom:0;left:0;width:100%;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:transparent}
+    .nav-inner{width:100%;max-width:none}
+    @media(max-width:430px){
+      .app{overflow:hidden}
+      main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+      .nav{position:absolute;right:0;bottom:0;left:0;width:100%}
+    }
+  </style>
+</head>
+<body>
+  <section class="login" id="login-screen" aria-labelledby="login-title">
+    <div class="login-card"><img id="login-logo" class="login-logo" src="src-logo.png" alt="Solomon Rise and Care logo"><h1 id="login-title">SR&amp;C Field</h1><p>Sign in to add a project update.</p><form class="login-form" id="login-form"><div class="field"><label for="staff-id">Staff ID</label><input id="staff-id" required autocomplete="username" placeholder="Staff ID"></div><div class="field"><label for="staff-pin">PIN</label><input id="staff-pin" required type="password" inputmode="numeric" minlength="4" maxlength="8" autocomplete="current-password" placeholder="PIN"></div><button class="button full" type="submit">Sign in</button></form><p class="pilot-credentials"><strong>Pilot demo sign-in</strong><br>Staff: <strong>PILOT01</strong> / <strong>2468</strong><br>Admin: <strong>ADMIN01</strong> / <strong>8642</strong></p></div>
+  </section>
+  <div class="app" id="app" hidden>
+    <header class="topbar"><div class="brand"><img id="header-logo" src="" alt=""><div class="app-name">SR&amp;C Field</div></div><div class="top-right"><span class="staff" id="staff-label"></span><span class="offline-badge" id="connection">ONLINE</span><button class="signout" id="signout" type="button">Sign out</button></div></header>
+    <main>
+      <section class="screen" id="admin-screen">
+        <div class="page-head"><div><h1>Admin overview</h1><p>Staff activity saved on this device.</p></div></div>
+        <div class="admin-note">Pilot admin view · data is stored on this phone</div>
+        <div class="admin-stats"><div class="admin-stat"><span>Saved updates</span><strong id="admin-total">0</strong></div><div class="admin-stat"><span>Updated today</span><strong id="admin-today">0</strong></div><div class="admin-stat"><span>Open questions</span><strong id="admin-open-questions">0</strong></div></div>
+        <div class="panel"><div class="panel-title">Today’s staff checklist <small>Marked tasks</small></div><div class="record-list" id="admin-checklist"></div></div><div class="panel"><div class="panel-title">Recent staff activity <small>Most recent first</small></div><div class="record-list" id="admin-activity"></div></div>
+        <div class="quick-grid"><button class="quick" data-go="records"><strong>View staff updates</strong><span>Open, edit, or review saved records</span></button><button class="quick" data-go="help"><strong>Answer questions</strong><span>Open the staff question inbox</span></button></div>
+      </section>
+      <section class="screen active" id="today-screen">
+        <div class="page-head"><div><h1 id="welcome">Today</h1><p id="today-date"></p></div><button class="button" data-go="field">New field update</button></div>
+        <div class="hero-card"><p class="hero-kicker">Today’s progress</p><h2 class="hero-title">Your field day, at a glance.</h2><p class="hero-copy">Check off each task below. Your progress updates as you go.</p><div class="progress-meta"><span>Checklist complete</span><span id="agenda-progress-count">0 / 4</span></div><div class="progress-track" id="agenda-progress-track" role="progressbar" aria-label="Today’s checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="progress-fill" id="agenda-progress"></div></div><p class="progress-foot" id="agenda-progress-message">Mark a task when you finish it.</p></div>
+        <div class="panel"><div class="panel-title"><span>Daily agenda</span><button class="agenda-edit-toggle" id="agenda-edit-toggle" type="button" aria-expanded="false">Edit tasks</button></div><div class="agenda" id="agenda-list"></div><div class="start-row"><p id="agenda-status">Mark tasks as you finish them.</p></div><div class="agenda-editor" id="agenda-editor" hidden><p class="agenda-editor-note">Add, rename, or remove today’s tasks. Changes save on this phone, even offline.</p><div class="agenda-edit-list" id="agenda-edit-list"></div><div class="agenda-editor-buttons"><button class="button secondary" id="agenda-add-task" type="button">Add a task</button><div><button class="button" id="agenda-save" type="button">Save agenda</button><button class="button secondary" id="agenda-cancel" type="button">Cancel</button></div></div><p class="agenda-edit-message" id="agenda-edit-message" aria-live="polite"></p></div></div>
+        <div class="quick-grid"><button class="quick" data-go="field"><strong>New field update</strong><span>Record a visit, metrics, or photos</span></button><button class="quick" data-go="records"><strong>Saved records</strong><span id="saved-count">View offline entries</span></button></div>
+        <div class="panel"><div class="panel-title">Daily notes <small>Saved on this phone</small></div><textarea id="daily-notes" class="daily-note" maxlength="1000" placeholder="Add a note for your day"></textarea><p id="notes-saved" class="saved-msg"></p></div>
+      </section>
+
+      <section class="screen" id="field-screen">
+        <div class="page-head"><div><h1>Field update</h1><p>Save updates and photos on this phone, even without internet.</p></div></div>
+        <form class="form" id="entry-form">
+          <input type="hidden" id="entry-id">
+          <div class="fields-2">
+            <div class="field"><label for="project">Project</label><select id="project" required><option value="">Choose a project</option><option value="1" data-pillar="Education">School tuition sponsorships</option><option value="2" data-pillar="Basic needs">Rural water tanks</option><option value="3" data-pillar="Basic needs">Home repair program</option><option value="4" data-pillar="Job creation">Community bakery</option><option value="5" data-pillar="Job creation">Sewing cooperative</option></select></div>
+            <div class="field"><label for="pillar">Pillar <span class="small">(set by the project)</span></label><input id="pillar" readonly tabindex="-1" placeholder="Choose a project first"></div>
+            <div class="field"><label for="type">Type</label><select id="type" required><option value="">Choose a type</option><option value="visit">Visit</option><option value="people served">People served</option><option value="business metrics">Business metrics</option><option value="story">Story</option></select></div>
+            <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+            <div class="field"><label for="people">People served</label><input id="people" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+            <div class="field"><label for="employees">Employees</label><input id="employees" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+            <div class="field"><label for="hours">Hours worked</label><input id="hours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div><div class="field"><label for="revenue">Monthly revenue <span class="small">(SBD)</span></label><input id="revenue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div>
+            <div class="field full"><label for="entry-name">Name</label><input id="entry-name" maxlength="120" placeholder="Entry or business name"></div>
+          </div>
+          <div class="section-label">Photos</div>
+          <div class="photo-row"><div class="photo-actions"><button class="button secondary" id="open-camera" type="button">Take photo</button><button class="button secondary" id="choose-photo" type="button">Choose from phone</button></div><input class="hidden" id="camera-input" type="file" accept="image/*" capture="environment"><input class="hidden" id="photo-input" type="file" accept="image/*" multiple><p class="question-note">Photos are resized and saved with this update on this phone.</p><div class="preview" id="photo-preview"></div><label class="consent"><input id="photo-consent" type="checkbox"><span>I have permission to take and share these photos.</span></label></div>
+          <div class="section-label">Location <span class="small">(optional)</span></div>
+          <div class="location-line"><button class="button secondary" id="get-location" type="button">Add GPS location</button><span class="location-text" id="location-text">No location added</span></div>
+          <div class="field"><label for="note">Note</label><textarea id="note" maxlength="1000" placeholder="Short field note"></textarea></div>
+          <p class="status-note">Do not enter beneficiary names or private personal details.</p>
+          <div class="form-actions"><button class="button" type="submit">Save</button><button class="button secondary" type="button" id="cancel-entry">Cancel</button></div>
+          <p class="status-message" id="form-message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="screen" id="records-screen"><div class="page-head"><div><h1>Saved records</h1><p>Records saved on this phone.</p></div><button class="button" data-go="field">New update</button></div><div class="record-list" id="record-list"></div></section>
+      <section class="screen" id="projects-screen"><div class="page-head"><div><h1>Project guide</h1><p>Choose a program here to start a field update.</p></div></div><div class="project-list"><div class="project-row"><strong>School tuition sponsorships</strong><span>Education · tuition, uniforms, and books from nursery to Form 7.</span><button class="button secondary project-action" data-project-select="1" type="button">Use this project</button></div><div class="project-row"><strong>Rural water tanks</strong><span>Basic needs · water tanks and wash stations.</span><button class="button secondary project-action" data-project-select="2" type="button">Use this project</button></div><div class="project-row"><strong>Home repair program</strong><span>Basic needs · safer homes for widows, elderly, and families in need.</span><button class="button secondary project-action" data-project-select="3" type="button">Use this project</button></div><div class="project-row"><strong>Community bakery</strong><span>Job creation · SR&amp;C small business.</span><button class="button secondary project-action" data-project-select="4" type="button">Use this project</button></div><div class="project-row"><strong>Sewing cooperative</strong><span>Job creation · SR&amp;C small business.</span><button class="button secondary project-action" data-project-select="5" type="button">Use this project</button></div></div></section>
+      <section class="screen" id="help-screen">
+        <div class="page-head"><div><h1>Help</h1><p>Quick answers and support from SR&amp;C.</p></div></div>
+        <div class="panel"><div class="panel-title">Frequently asked questions</div><div class="faq-list">
+          <details><summary>Will my update save without internet?</summary><p>Yes. Updates and photos save on this phone. This pilot does not upload them to SR&amp;C yet because the server is not connected.</p></details>
+          <details><summary>How do I take or add a photo?</summary><p>Open New field update, confirm photo permission, then choose Take photo or Choose from phone. Camera access needs the installed app opened from a secure HTTPS address.</p></details>
+          <details><summary>How do I find an update I saved?</summary><p>Open Records to view, edit, or delete updates saved on this phone.</p></details>
+          <details><summary>Who can see a question I send?</summary><p>In this pilot, questions are stored on this phone. The demo admin can review and answer them here. A shared inbox across phones needs a server connection.</p></details>
+        </div></div>
+        <div class="panel"><div class="panel-title">Ask SR&amp;C</div><form id="question-form" class="question-form"><div class="field"><label for="question-text">Type your question</label><textarea id="question-text" maxlength="1000" required placeholder="What do you need help with?"></textarea></div><button class="button" type="submit">Send question</button><p class="question-status" id="question-message" role="status"></p><p class="question-note">Your staff ID is attached so the admin knows who asked.</p></form></div>
+        <div class="panel admin-only hidden" id="admin-question-panel"><div class="panel-title">Staff questions <small id="question-count"></small></div><div class="record-list" id="questions-list"></div></div>
+        <div class="panel" id="my-question-panel"><div class="panel-title">My questions</div><div class="record-list" id="my-questions-list"></div></div>
+        <div class="panel contact-card"><div class="panel-title">SR&amp;C contact information</div><p><strong>Office</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><strong>Mail</strong><br>PO Box 739, Honiara, Solomon Islands</p><p><strong>Phone</strong><br><a href="tel:+6777150132">+677 715 0132</a><br><a href="tel:+6777566868">+677 756 6868</a></p><p><strong>Email</strong><br><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></p></div>
+      </section>
+      <section class="screen" id="profile-screen"><div class="page-head"><div><h1>Profile</h1><p>Field worker account on this device.</p></div></div><div class="panel"><dl class="profile-meta"><dt>Staff ID</dt><dd id="profile-staff"></dd><dt>Saved records</dt><dd id="profile-record-count">0</dd><dt>On this phone</dt><dd id="storage-status">Starting</dd><dt>Sync</dt><dd id="profile-sync">Not connected</dd></dl></div><div class="panel"><div class="panel-title">Saved photos</div><div id="saved-photos" class="photo-gallery"></div><p id="no-photos" class="small">Photos from saved field entries appear here.</p></div><div class="panel contact-card"><div class="panel-title">SR&amp;C contact information</div><p><strong>Office</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><strong>Mail</strong><br>PO Box 739, Honiara, Solomon Islands</p><p><strong>Phone</strong><br><a href="tel:+6777150132">+677 715 0132</a><br><a href="tel:+6777566868">+677 756 6868</a></p><p><strong>Email</strong><br><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></p></div></section>
+    </main>
+    <nav class="nav" aria-label="Main navigation"><div class="nav-inner" id="nav-inner"><button class="active" data-screen="today" data-role="staff"><span class="nav-mark">T</span>Today</button><button data-screen="records" data-role="staff"><span class="nav-mark">R</span>Records</button><button data-screen="projects" data-role="staff"><span class="nav-mark">P</span>Guide</button><button data-screen="help" data-role="staff"><span class="nav-mark">?</span>Help</button><button data-screen="admin" data-role="admin" class="hidden"><span class="nav-mark">A</span>Overview</button><button data-screen="records" data-role="admin" class="hidden"><span class="nav-mark">R</span>Activity</button><button data-screen="help" data-role="admin" class="hidden"><span class="nav-mark">?</span>Questions</button><button data-screen="profile"><span class="nav-mark">M</span>Profile</button></div></nav>
+  </div>
+  <script>
+    'use strict';
+    const PILOT_ID='PILOT01';
+    const PILOT_PIN='2468';
+    const ADMIN_ID='ADMIN01';
+    const ADMIN_PIN='8642';
+    const SYNC_ENDPOINT='/api/field-entries'; // Express route in fieldEntries.js
+    const DB_NAME='srca-field-records';
+    const MAX_PHOTOS=5;
+    let db;
+    let staffId='';
+    let isAdmin=false;
+    let activeEntryId=null;
+    let photos=[];
+    let gps=null;
+    let previewUrls=[];
+    const $=q=>document.querySelector(q);
+    $('#header-logo').src=$('#login-logo').src;
+    const dayKey=()=>new Date().toLocaleDateString('en-CA');
+    const agendaKeyFor=(id,date=dayKey())=>`srca-agenda-${id}-${date}`;
+    const agendaKey=()=>agendaKeyFor(staffId,dayKey());
+    const defaultAgendaTasks=['Check today’s assigned visits','Record project updates','Add photos if needed','Review saved entries'];
+    function normalizeAgenda(value){
+      if(Array.isArray(value))return{tasks:[...defaultAgendaTasks],done:defaultAgendaTasks.map((_,i)=>Boolean(value[i]))};
+      if(value&&Array.isArray(value.tasks)&&Array.isArray(value.done)){
+        const tasks=value.tasks.filter(task=>typeof task==='string'&&task.trim()).slice(0,12);
+        if(tasks.length)return{tasks,done:tasks.map((_,i)=>Boolean(value.done[i]))};
+      }
+      return{tasks:[...defaultAgendaTasks],done:defaultAgendaTasks.map(()=>false)};
+    }
+    function readAgendaState(key=agendaKey()){try{return normalizeAgenda(JSON.parse(readLocal(key,'null')))}catch(err){return normalizeAgenda(null)}}
+    const dailyNoteKey=()=>`srca-daily-note-${staffId}-${dayKey()}`;
+    const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+    let storageMode='local';
+    let storageReady=false;
+    let memoryRecords=[];
+    let memoryQuestions=[];
+    let memoryValues={};
+    let currentSession='';
+    const openDb=()=>new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,2);request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains('records'))database.createObjectStore('records',{keyPath:'id'});if(!database.objectStoreNames.contains('questions'))database.createObjectStore('questions',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Database upgrade is blocked'))});
+    const fileToDataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
+    const dataUrlToBlob=data=>{const [head,body]=data.split(',');const mime=(head.match(/data:([^;]+)/)||[])[1]||'image/jpeg';const raw=atob(body);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:mime})};
+    const readLocal=(key,fallback=null)=>{if(Object.prototype.hasOwnProperty.call(memoryValues,key))return memoryValues[key];try{return localStorage.getItem(key)??fallback}catch(err){return fallback}};
+    const writeLocal=(key,value)=>{memoryValues[key]=String(value);try{localStorage.setItem(key,String(value))}catch(err){}};
+    const loadJson=(key)=>JSON.parse(readLocal(key,'[]'));
+    const getAll=async()=>{if(db)return new Promise((resolve,reject)=>{try{const r=db.transaction('records','readonly').objectStore('records').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.updatedAt-a.updatedAt));r.onerror=()=>reject(r.error)}catch(err){reject(err)}});const rows=storageMode==='memory'?[...memoryRecords]:loadJson('srca-records');const hydrated=await Promise.all(rows.map(async row=>({...row,photos:await Promise.all((row.photos||[]).map(async photo=>({...photo,blob:photo.blob instanceof Blob?photo.blob:photo.dataUrl?dataUrlToBlob(photo.dataUrl):new Blob([], {type:photo.type||'image/jpeg'})})))})));return hydrated.sort((a,b)=>b.updatedAt-a.updatedAt)};
+    const put=async record=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.objectStore('records').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});if(storageMode==='memory'){const i=memoryRecords.findIndex(x=>x.id===record.id);if(i<0)memoryRecords.push(record);else memoryRecords[i]=record;return}const rows=loadJson('srca-records');const packed={...record,photos:await Promise.all((record.photos||[]).map(async photo=>({name:photo.name,type:photo.type,dataUrl:photo.dataUrl||await fileToDataUrl(photo.blob)})))};const i=rows.findIndex(x=>x.id===record.id);if(i<0)rows.push(packed);else rows[i]=packed;writeLocal('srca-records',JSON.stringify(rows))};
+    const del=async id=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.objectStore('records').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});if(storageMode==='memory'){memoryRecords=memoryRecords.filter(x=>x.id!==id);return}writeLocal('srca-records',JSON.stringify(loadJson('srca-records').filter(x=>x.id!==id)))};
+    const getQuestions=()=>{if(db)return new Promise((resolve,reject)=>{try{const r=db.transaction('questions','readonly').objectStore('questions').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error)}catch(err){reject(err)}});try{return Promise.resolve((storageMode==='memory'?[...memoryQuestions]:loadJson('srca-questions')).sort((a,b)=>b.createdAt-a.createdAt))}catch(err){return Promise.reject(err)}};
+    const putQuestion=q=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('questions','readwrite');tx.objectStore('questions').put(q);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const rows=storageMode==='memory'?memoryQuestions:loadJson('srca-questions');const i=rows.findIndex(x=>x.id===q.id);if(i<0)rows.push(q);else rows[i]=q;if(storageMode==='memory')memoryQuestions=rows;else writeLocal('srca-questions',JSON.stringify(rows));return Promise.resolve()};
+    const makeId=()=>globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():`srca-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const readSession=()=>{try{return sessionStorage.getItem('srca-pilot-staff')||currentSession}catch(err){return currentSession}};
+    const saveSession=id=>{currentSession=id;try{sessionStorage.setItem('srca-pilot-staff',id)}catch(err){}};
+    const clearSession=()=>{currentSession='';try{sessionStorage.removeItem('srca-pilot-staff')}catch(err){}};
+    function setConnection(){const online=navigator.onLine;$('#connection').textContent=online?'ONLINE':'OFFLINE';$('#connection').classList.toggle('offline',!online);$('#connection').title=!online?'No internet. Updates stay saved on this phone.':SYNC_ENDPOINT?'Internet is available. Upload service is enabled.':'Internet is available. Updates stay on this phone until an upload server is connected.'}
+    function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name+'-screen'));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));window.scrollTo(0,0);if(name==='records')renderRecords();if(name==='profile')renderProfile();if(name==='help')renderQuestions();if(name==='admin')renderAdminDashboard()}
+    document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
+    document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go==='field')resetEntry();showScreen(b.dataset.go)}));
+    const projectName=v=>{const o=$('#project').querySelector(`option[value="${v}"]`);return o?o.textContent:v};
+    $('#project').addEventListener('change',()=>{const o=$('#project').selectedOptions[0];$('#pillar').value=o&&o.dataset.pillar?o.dataset.pillar:''});
+    document.querySelectorAll('[data-project-select]').forEach(b=>b.addEventListener('click',()=>{resetEntry();$('#project').value=b.dataset.projectSelect;$('#project').dispatchEvent(new Event('change'));showScreen('field')}));
+    function startSession(id){staffId=id;isAdmin=id===ADMIN_ID;saveSession(id);$('#login-screen').classList.add('hidden');$('#app').hidden=false;$('#app').classList.toggle('admin-mode',isAdmin);$('#nav-inner').classList.toggle('admin-nav',isAdmin);document.querySelectorAll('.nav [data-role=staff]').forEach(b=>b.classList.toggle('hidden',isAdmin));document.querySelectorAll('.nav [data-role=admin]').forEach(b=>b.classList.toggle('hidden',!isAdmin));$('#staff-label').textContent=id;$('#welcome').textContent='Today';$('#profile-staff').textContent=id;$('#admin-question-panel').classList.toggle('hidden',!isAdmin);$('#my-question-panel').classList.toggle('hidden',isAdmin);$('#question-form').classList.toggle('hidden',isAdmin);renderRecords();renderProfile();if(!isAdmin){updateAgenda();$('#daily-notes').value=readLocal(dailyNoteKey(),'')||'';writeLocal('srca-staff-ids',JSON.stringify([...new Set([...JSON.parse(readLocal('srca-staff-ids','[]')),id])]))}showScreen(isAdmin?'admin':'today')}
+    $('#login-form').addEventListener('submit',e=>{e.preventDefault();const id=$('#staff-id').value.trim().toUpperCase();const pin=$('#staff-pin').value;const valid=(id===PILOT_ID&&pin===PILOT_PIN)||(id===ADMIN_ID&&pin===ADMIN_PIN);if(!valid){$('#login-title').textContent='Sign-in details did not match';$('#staff-pin').value='';return}startSession(id);$('#staff-pin').value=''});
+    $('#signout').addEventListener('click',()=>{clearSession();staffId='';$('#app').hidden=true;$('#login-screen').classList.remove('hidden');$('#staff-id').value='';$('#staff-pin').value='';$('#login-title').textContent='SR&C Field';isAdmin=false;$('#staff-id').focus()});
+    let agendaDraft=[];
+    function updateAgenda(){
+      const state=readAgendaState();
+      const host=$('#agenda-list');
+      host.replaceChildren();
+      state.tasks.forEach((task,i)=>{
+        const label=document.createElement('label');
+        const input=document.createElement('input');
+        input.type='checkbox';input.checked=Boolean(state.done[i]);
+        const span=document.createElement('span');span.textContent=task;
+        label.append(input,span);if(input.checked)label.classList.add('done');
+        input.addEventListener('change',()=>{
+          state.done[i]=input.checked;
+          writeLocal(agendaKey(),JSON.stringify(state));
+          label.classList.toggle('done',input.checked);
+          updateAgendaCount();
+        });
+        host.appendChild(label);
+      });
+      updateAgendaCount();
+    }
+    function updateAgendaCount(){
+      const checks=[...$('#agenda-list').querySelectorAll('input')];
+      const done=checks.filter(x=>x.checked).length;
+      $('#agenda-progress-count').textContent=`${done} / ${checks.length}`;
+      $('#agenda-progress').style.width=checks.length?`${done/checks.length*100}%`:'0%';
+      $('#agenda-progress-track').setAttribute('aria-valuemax',String(checks.length));
+      $('#agenda-progress-track').setAttribute('aria-valuenow',String(done));
+      $('#agenda-progress-message').textContent=done===checks.length?'Checklist complete. Nice work.':done===0?'Mark a task when you finish it.':`${checks.length-done} ${checks.length-done===1?'task':'tasks'} left for today.`;
+      $('#agenda-status').textContent=done===checks.length?'Checklist complete. Nice work.':'Your progress updates as you check off tasks.';
+    }
+    function renderAgendaEditor(){
+      const host=$('#agenda-edit-list');host.replaceChildren();
+      agendaDraft.forEach((task,i)=>{
+        const row=document.createElement('div');row.className='agenda-edit-row';
+        const input=document.createElement('input');input.type='text';input.maxLength=100;input.value=task;input.setAttribute('aria-label',`Task ${i+1}`);input.placeholder='Enter a task';
+        input.addEventListener('input',()=>{agendaDraft[i]=input.value;$('#agenda-edit-message').textContent=''});
+        const remove=document.createElement('button');remove.className='agenda-remove';remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label',`Remove task ${i+1}`);
+        remove.addEventListener('click',()=>{agendaDraft.splice(i,1);renderAgendaEditor()});
+        row.append(input,remove);host.appendChild(row);
+      });
+    }
+    function openAgendaEditor(){agendaDraft=[...readAgendaState().tasks];renderAgendaEditor();$('#agenda-editor').hidden=false;$('#agenda-edit-toggle').hidden=true;$('#agenda-edit-toggle').setAttribute('aria-expanded','true');$('#agenda-edit-message').textContent='';}
+    function closeAgendaEditor(){agendaDraft=[];$('#agenda-editor').hidden=true;$('#agenda-edit-toggle').hidden=false;$('#agenda-edit-toggle').setAttribute('aria-expanded','false');$('#agenda-edit-message').textContent='';}
+    function saveAgenda(){
+      const tasks=agendaDraft.map(task=>task.trim()).filter(Boolean).slice(0,12);
+      if(!tasks.length){$('#agenda-edit-message').textContent='Keep at least one task in your agenda.';return}
+      const prior=readAgendaState();
+      const completed=new Map(prior.tasks.map((task,i)=>[task,Boolean(prior.done[i])]));
+      const state={tasks,done:tasks.map(task=>completed.get(task)||false)};
+      writeLocal(agendaKey(),JSON.stringify(state));
+      closeAgendaEditor();updateAgenda();
+    }
+    $('#agenda-edit-toggle').addEventListener('click',openAgendaEditor);
+    $('#agenda-add-task').addEventListener('click',()=>{
+      if(agendaDraft.length>=12){$('#agenda-edit-message').textContent='You can add up to 12 tasks.';return}
+      agendaDraft.push('');renderAgendaEditor();const fields=$('#agenda-edit-list').querySelectorAll('input');fields[fields.length-1]?.focus();
+    });
+    $('#agenda-save').addEventListener('click',saveAgenda);
+    $('#agenda-cancel').addEventListener('click',closeAgendaEditor);
+    $('#today-date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});updateAgenda();
+    $('#daily-notes').value=readLocal(dailyNoteKey(),'')||'';$('#daily-notes').addEventListener('input',()=>{writeLocal(dailyNoteKey(),$('#daily-notes').value);$('#notes-saved').textContent='Saved'});
+    function clearUrls(){previewUrls.forEach(URL.revokeObjectURL);previewUrls=[]}
+    function resetEntry(){activeEntryId=null;photos=[];gps=null;$('#entry-form').reset();$('#entry-id').value='';$('#date').value=localDate();$('#location-text').textContent='No location added';$('#photo-preview').replaceChildren();$('#form-message').textContent='';clearUrls()}
+    $('#open-camera').addEventListener('click',()=>$('#camera-input').click());
+    $('#choose-photo').addEventListener('click',()=>$('#photo-input').click());
+    async function resizePhoto(file){if(!file.type.startsWith('image/')||!globalThis.createImageBitmap)return{name:file.name,type:file.type,blob:file};try{const bitmap=await createImageBitmap(file);const maxSide=1600;const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));if(scale===1&&file.size<650000){bitmap.close?.();return{name:file.name,type:file.type,blob:file}}const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const context=canvas.getContext('2d');context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));if(!compressed||compressed.size>=file.size)return{name:file.name,type:file.type,blob:file};const jpgName=file.name.replace(/\.[^.]+$/,'')+'.jpg';return{name:jpgName,type:compressed.type,blob:compressed}}catch(err){return{name:file.name,type:file.type,blob:file}}}
+    async function addPhotoFiles(input){const selected=[...input.files];input.value='';if(!selected.length)return;if(!$('#photo-consent').checked){$('#form-message').textContent='Check photo permission before adding photos.';return}if(photos.length+selected.length>MAX_PHOTOS){$('#form-message').textContent=`Add up to ${MAX_PHOTOS} photos to one update.`;return}$('#form-message').textContent='Preparing photo…';try{const ready=await Promise.all(selected.map(resizePhoto));photos=photos.concat(ready);showPhotoPreview();$('#form-message').textContent=`${photos.length} photo${photos.length===1?'':'s'} ready. Save the update to keep them on this phone.`}catch(err){$('#form-message').textContent='Could not open that photo. Try another image.'}}
+    $('#camera-input').addEventListener('change',e=>addPhotoFiles(e.target));
+    $('#photo-input').addEventListener('change',e=>addPhotoFiles(e.target));
+    $('#photo-consent').addEventListener('change',()=>{if(!$('#photo-consent').checked&&photos.length){photos=[];showPhotoPreview();$('#form-message').textContent='Photos removed. Confirm permission before adding them.'}});
+    function showPhotoPreview(){clearUrls();const host=$('#photo-preview');host.replaceChildren();photos.forEach((photo,index)=>{const tile=document.createElement('div');tile.className='photo-tile';const img=document.createElement('img');img.src=URL.createObjectURL(photo.blob);img.alt=photo.name||'Field photo';previewUrls.push(img.src);const remove=document.createElement('button');remove.type='button';remove.className='photo-remove';remove.textContent='Remove';remove.setAttribute('aria-label',`Remove ${photo.name||'photo'}`);remove.addEventListener('click',()=>{photos.splice(index,1);showPhotoPreview();$('#form-message').textContent=photos.length?`${photos.length} photo${photos.length===1?'':'s'} ready.`:'Photo removed.'});tile.append(img,remove);host.appendChild(tile)})}
+    $('#get-location').addEventListener('click',()=>{if(!navigator.geolocation){$('#location-text').textContent='GPS not available';return}$('#location-text').textContent='Getting location';navigator.geolocation.getCurrentPosition(p=>{gps={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy};$('#location-text').textContent=`${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`},()=>$('#location-text').textContent='Could not get location; try again',{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
+    $('#entry-form').addEventListener('submit',async e=>{e.preventDefault();if(photos.length&&!$('#photo-consent').checked){$('#form-message').textContent='Confirm photo permission before saving.';return}const prior=activeEntryId?(await getAll()).find(r=>r.id===activeEntryId):null;const entry={id:activeEntryId||makeId(),project:$('#project').value,pillar:$('#pillar').value,type:$('#type').value,visitDate:$('#date').value,peopleServed:$('#people').value,employees:$('#employees').value,hours:$('#hours').value,revenue:$('#revenue').value.trim(),name:$('#entry-name').value.trim(),note:$('#note').value.trim(),photos,photoConsent:$('#photo-consent').checked,latitude:gps?.latitude??prior?.latitude??null,longitude:gps?.longitude??prior?.longitude??null,createdBy:prior?.createdBy||staffId,lastEditedBy:staffId,syncState:'queued',createdAt:prior?.createdAt||Date.now(),updatedAt:Date.now(),revision:(prior?.revision||0)+1};try{await put(entry);$('#form-message').textContent=storageMode==='memory'?'Saved for this session only. Browser storage is unavailable.':SYNC_ENDPOINT?'Saved on this phone. Waiting to upload.':'Saved on this phone. Server upload is not connected yet.';setTimeout(()=>showScreen('records'),300)}catch(err){$('#form-message').textContent='Could not save. Check phone storage and try again.'}});
+    $('#cancel-entry').addEventListener('click',()=>showScreen('today'));
+    function fmtDate(value){if(!value)return '';const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+    async function renderRecords(){if(!storageReady)return;const list=await getAll();$('#saved-count').textContent=`${list.length} saved record${list.length===1?'':'s'}`;const host=$('#record-list');host.replaceChildren();if(!list.length){host.innerHTML='<div class="empty">No records saved yet.</div>';return}list.forEach(r=>{const card=document.createElement('article');card.className='record';card.innerHTML='<div class="record-head"><div><h2></h2><p></p></div><span class="queue"></span></div><div class="record-meta"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="button secondary edit">Edit</button><button class="button secondary delete">Delete</button></div>';card.querySelector('h2').textContent=r.name||projectName(r.project);card.querySelector('.queue').textContent=!SYNC_ENDPOINT?'Saved on phone':r.syncState==='review'?'Sent for review':r.syncState==='conflict'?'Needs review':'Waiting to upload';card.querySelector('.record-head p').textContent=`${projectName(r.project)} · ${fmtDate(r.visitDate)} · ${r.pillar}`;const meta=[`${r.peopleServed||0} people served`,`By ${r.createdBy||'unknown staff'}`];if(r.photos?.length)meta.push(`${r.photos.length} photo${r.photos.length===1?'':'s'}`);if(r.latitude)meta.push('GPS added');card.querySelector('.record-meta').textContent=meta.join(' · ');card.querySelector('.edit').addEventListener('click',()=>editEntry(r));card.querySelector('.delete').addEventListener('click',async()=>{if(confirm('Delete this record and its photos from this phone?')){await del(r.id);renderRecords()}});host.appendChild(card)})}
+    function editEntry(r){activeEntryId=r.id;$('#entry-id').value=r.id;$('#project').value=r.project;$('#pillar').value=r.pillar;$('#type').value=r.type;$('#date').value=r.visitDate;$('#people').value=r.peopleServed;$('#employees').value=r.employees;$('#hours').value=r.hours||'';$('#revenue').value=r.revenue;$('#entry-name').value=r.name;$('#note').value=r.note;$('#photo-consent').checked=r.photoConsent;photos=r.photos||[];gps=r.latitude==null?null:{latitude:r.latitude,longitude:r.longitude};$('#location-text').textContent=gps?`${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`:'No location added';showPhotoPreview();showScreen('field')}
+    async function renderProfile(){if(!storageReady)return;const entries=await getAll();$('#profile-record-count').textContent=entries.length;const host=$('#saved-photos');host.replaceChildren();let found=0;entries.forEach(entry=>(entry.photos||[]).forEach(photo=>{const img=document.createElement('img');img.src=URL.createObjectURL(photo.blob);img.alt=photo.name||'Saved field photo';host.appendChild(img);found++}));$('#no-photos').classList.toggle('hidden',found>0)}
+    async function renderAdminDashboard(){if(!db&&!storageReady)return;const [records,questions]=await Promise.all([getAll(),getQuestions()]);const today=localDate();$('#admin-total').textContent=records.length;$('#admin-today').textContent=records.filter(r=>new Date(r.updatedAt).toLocaleDateString()===new Date().toLocaleDateString()).length;$('#admin-open-questions').textContent=questions.filter(q=>!q.answer).length;const checkHost=$('#admin-checklist');checkHost.replaceChildren();const staffList=JSON.parse(readLocal('srca-staff-ids','[]'));if(!staffList.length){checkHost.innerHTML='<div class="empty">No staff activity yet.</div>'}else staffList.forEach(id=>{const agenda=readAgendaState(agendaKeyFor(id));const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=id;const detail=document.createElement('span');detail.textContent=`${agenda.done.filter(Boolean).length} of ${agenda.tasks.length} checklist items marked`;row.append(title,detail);checkHost.append(row)});const host=$('#admin-activity');host.replaceChildren();if(!records.length){host.innerHTML='<div class="empty">No staff updates saved yet.</div>';return}records.slice(0,8).forEach(r=>{const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=`${r.createdBy||'Staff'} · ${r.type||'Update'}`;const detail=document.createElement('span');detail.textContent=`${projectName(r.project)} · ${fmtDate(r.visitDate)}${r.lastEditedBy&&r.lastEditedBy!==r.createdBy?` · edited by ${r.lastEditedBy}`:''}${r.photos?.length?` · ${r.photos.length} photo${r.photos.length===1?'':'s'}`:''}`;row.append(title,detail);host.append(row)})}
+    function renderQuestions(){if(!storageReady||!staffId)return;getQuestions().then(all=>{const list=isAdmin?all:all.filter(q=>q.staffId===staffId);const host=isAdmin?$('#questions-list'):$('#my-questions-list');host.replaceChildren();if(isAdmin)$('#question-count').textContent=`${all.filter(q=>!q.answer).length} unanswered`;if(!list.length){host.innerHTML=`<div class="empty">${isAdmin?'No staff questions yet.':'You have not sent a question yet.'}</div>`;return}list.forEach(q=>{const card=document.createElement('article');card.className='record question-card';const title=document.createElement('h2');title.textContent=isAdmin?`From ${q.staffId}`:'Your question';const meta=document.createElement('p');meta.className='question-meta';meta.textContent=`${new Date(q.createdAt).toLocaleString()} · ${q.answer?'Answered':'Waiting for an answer'}`;const text=document.createElement('p');text.className='question-text';text.textContent=q.text;card.append(title,meta,text);if(q.answer){const answer=document.createElement('div');answer.className='answer-text';answer.textContent=`Answer from ${q.answeredBy}: ${q.answer}`;card.append(answer)}else if(isAdmin){const form=document.createElement('form');form.className='answer-form';const area=document.createElement('textarea');area.maxLength=1000;area.required=true;area.placeholder='Write a short answer';const button=document.createElement('button');button.className='button';button.type='submit';button.textContent='Send answer';form.append(area,button);form.addEventListener('submit',async e=>{e.preventDefault();q.answer=area.value.trim();q.answeredBy=staffId;q.answeredAt=Date.now();await putQuestion(q);renderQuestions()});card.append(form)}host.append(card)})}).catch(()=>{})}
+    $('#question-form').addEventListener('submit',async e=>{e.preventDefault();const text=$('#question-text').value.trim();if(!text)return;try{await putQuestion({id:makeId(),staffId,text,createdAt:Date.now(),answer:'',answeredBy:'',answeredAt:null});$('#question-text').value='';$('#question-message').textContent=storageMode==='memory'?'Saved for this session. Browser storage is unavailable.':'Question saved on this phone.';renderQuestions()}catch(err){$('#question-message').textContent='Could not save. Please try again.'}});
+    async function syncPending(){if(!SYNC_ENDPOINT||!navigator.onLine||!storageReady)return;const list=await getAll();for(const entry of list.filter(x=>x.syncState==='queued')){try{const data=new FormData();const copy={...entry,photos:entry.photos.map(p=>({name:p.name,type:p.type}))};data.append('entry',new Blob([JSON.stringify(copy)],{type:'application/json'}));entry.photos.forEach((p,i)=>data.append('photos',p.blob,p.name||`photo-${i+1}.jpg`));const response=await fetch(SYNC_ENDPOINT,{method:'POST',body:data});if(response.status===409){entry.syncState='conflict';entry.serverVersion=await response.json()}else if(response.ok){entry.syncState='review'}else break;entry.updatedAt=Date.now();await put(entry)}catch(err){break}}renderRecords()}
+    window.addEventListener('online',()=>{setConnection();syncPending()});window.addEventListener('offline',setConnection);
+    async function init(){setConnection();try{if('indexedDB'in window)db=await openDb()}catch(err){db=null}if(db){storageMode='idb';if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}else{try{const key='srca-storage-check';localStorage.setItem(key,'ok');localStorage.removeItem(key);storageMode='local'}catch(err){storageMode='memory'}}storageReady=true;$('#storage-status').textContent=storageMode==='idb'?'Offline storage ready':storageMode==='local'?'Browser storage fallback':'Session only; browser storage is blocked';const session=readSession();if(session===PILOT_ID||session===ADMIN_ID)startSession(session);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});syncPending()}
+    init();
+  </script>
+</body>
+</html>

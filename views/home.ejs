@@ -110,11 +110,6 @@
     .contact h2 { color: white; }
     .contact p { max-width: 560px; margin: 0 auto 21px; color: rgba(255,255,255,.86); font-size: 13px; line-height: 1.7; }
     .contact .pill { background: white; }
-    footer { padding: 28px 0; color: rgba(255,255,255,.82); background: #26382d; }
-    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-    .footer-row p { margin: 0; font-size: 10px; line-height: 1.65; }
-    .footer-row a { color: white; font-size: 11px; }
-    .footer-bottom { display: flex; justify-content: space-between; gap: 15px; margin-top: 19px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.57); font-size: 9px; }
     :focus-visible { outline: 3px solid #d9c078; outline-offset: 3px; }
 
     @media (max-width: 1100px) {
@@ -159,7 +154,6 @@
       .work-card img { height: 230px; }
       .about { padding: 58px 0; }
       .about-photo { height: 210px; }
-      .footer-row, .footer-bottom { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
@@ -212,7 +206,7 @@
 
     <section class="business" id="businesses" aria-labelledby="business-title">
       <div class="wrap business-grid">
-        <img class="photo" src="/assets/Small business classes.jpg" alt="Community members gathered for a small business class">
+        <img class="photo" src="/assets/small-business-classes.jpg" alt="Community members gathered for a small business class">
         <div class="business-copy">
           <p class="label">Our businesses</p>
           <h2 id="business-title">Local skills. Local opportunity.</h2>
@@ -245,12 +239,7 @@
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <div class="footer-row"><p><strong>Solomon Rise and Care Association</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a><br>+677 715 0132 &nbsp;·&nbsp; +677 756 6868</p></div>
-      <div class="footer-bottom"><span>Rising Together, Caring Forever</span><span>© Solomon Rise and Care Association</span></div>
-    </div>
-  </footer>
+  <%- include('partials/footer') %>
   <script>
     const video = document.querySelector('#hero-video');
     const toggle = document.querySelector('#video-toggle');

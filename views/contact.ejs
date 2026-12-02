@@ -47,8 +47,7 @@
       font-weight: 700;
     }
 
-    .contact-hero,
-    .contact-footer {
+    .contact-hero {
       background: var(--forest);
       color: var(--cream);
     }
@@ -250,7 +249,7 @@
 
         <figure class="col-md-5 mb-0">
           <img class="founders-photo"
-               src="/images/Corey & Janis - 1.JPG"
+               src="/images/corey-and-janis-1.jpg"
                alt="Corey and Janis Lindley with community members beside a water tank"
                width="1536" height="2048" loading="lazy">
           <figcaption class="small mt-2">Corey and Janis Lindley in the Solomon Islands</figcaption>
@@ -259,12 +258,7 @@
     </div>
   </main>
 
-  <footer class="contact-footer py-4">
-    <div class="container d-flex flex-wrap justify-content-between gap-2">
-      <span>Rising Together, Caring Forever</span>
-      <span>© Solomon Rise and Care Association</span>
-    </div>
-  </footer>
+  <%- include('partials/footer') %>
   <script>
   const inquiryDetails = document.getElementById("inquiry");
   const inquirySummary = inquiryDetails.querySelector("summary");
