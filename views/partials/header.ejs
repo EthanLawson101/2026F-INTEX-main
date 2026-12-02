@@ -1,0 +1,79 @@
+<%#
+  Shared site header. Every page includes this with: include('partials/header')
+  Edit the nav links here once and they change on every page.
+  `currentPath` is set for every request in index.js.
+  Class names are prefixed with "sr-" so they don't clash with each page's own CSS.
+%>
+<%
+  const path = typeof currentPath !== 'undefined' ? currentPath : '';
+  const navLinks = [
+    { href: '/',            label: 'Home' },
+    { href: '/about',       label: 'About' },
+    { href: '/explore',     label: 'Explore' },
+    { href: '/explore-map', label: 'Impact Map' },
+    { href: '/contact',     label: 'Contact' },
+    { href: '/get-involved', label: 'Get Involved', outlined: true, arrow: true },
+    { href: '/#work',       label: 'Our Work' },
+    { href: '/admin',       label: 'Sign In', outlined: true }
+  ];
+%>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Lato:wght@400;700&display=swap">
+<style>
+  .sr-header { position: relative; z-index: 1000; background: #284d37; color: #fff; font-family: 'Lato', Arial, sans-serif; }
+  .sr-header * { box-sizing: border-box; }
+  .sr-nav { width: min(1160px, calc(100% - 56px)); height: 78px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; }
+  .sr-header .sr-brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+  .sr-brand-mark { width: 37px; height: 37px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.75); border-radius: 50%; font: 700 11px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .05em; }
+  .sr-brand-copy { font: 700 13px/1.05 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .sr-brand-copy small { display: block; margin-top: 4px; font: 400 9px 'Lato', Arial, sans-serif; letter-spacing: .2em; }
+  .sr-header .sr-links { display: flex; align-items: center; gap: 34px; margin: 0; padding: 0; font-size: 12px; font-weight: 700; }
+  .sr-header .sr-links a { color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .sr-header .sr-links a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .sr-header .sr-links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #d8c98c; }
+  .sr-header .sr-links a.sr-outlined { padding: 10px 16px; border: 1px solid rgba(255,255,255,.65); border-radius: 2px; }
+  .sr-header .sr-links a.sr-outlined:hover { background: rgba(255,255,255,.1); text-decoration: none; }
+  .sr-menu { display: none; padding: 9px 12px; color: #fff; border: 1px solid rgba(255,255,255,.7); background: transparent; font: 700 12px 'Lato', Arial, sans-serif; cursor: pointer; }
+  .sr-header :focus-visible { outline: 3px solid #d9c078; outline-offset: 3px; }
+  @media (max-width: 1100px) { .sr-header .sr-links { gap: 20px; } }
+  @media (max-width: 960px) {
+    .sr-menu { display: inline-block; }
+    .sr-header .sr-links { display: none; position: absolute; top: 78px; right: 16px; left: 16px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 14px; background: rgba(40,77,55,.98); }
+    .sr-header .sr-links.sr-open { display: flex; }
+    .sr-header .sr-links a { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.15); }
+    .sr-header .sr-links a.sr-outlined { margin: 9px 0 0; padding: 10px; text-align: center; }
+  }
+  @media (max-width: 600px) {
+    .sr-nav { width: calc(100% - 32px); height: 68px; }
+    .sr-header .sr-links { top: 68px; }
+  }
+</style>
+<header class="sr-header">
+  <div class="sr-nav">
+    <a class="sr-brand" href="/" aria-label="Solomon Rise and Care Association home">
+      <!-- Temporary text mark; replace after the final SRCA logo is selected. -->
+      <span class="sr-brand-mark" aria-hidden="true">SR&amp;C</span>
+      <span class="sr-brand-copy">Solomon Rise &amp; Care<small>Association</small></span>
+    </a>
+    <button class="sr-menu" type="button" aria-expanded="false" aria-controls="sr-site-links">Menu</button>
+    <nav class="sr-links" id="sr-site-links" aria-label="Main navigation">
+      <% navLinks.forEach(link => { %>
+        <a href="<%= link.href %>"<% if (link.outlined) { %> class="sr-outlined"<% } %><% if (link.href === path) { %> aria-current="page"<% } %>><%= link.label %><% if (link.arrow) { %> <span aria-hidden="true">↗</span><% } %></a>
+      <% }) %>
+    </nav>
+  </div>
+</header>
+<script>
+  (() => {
+    const menu = document.querySelector('.sr-menu');
+    const links = document.querySelector('#sr-site-links');
+    menu.addEventListener('click', () => {
+      const open = menu.getAttribute('aria-expanded') === 'true';
+      menu.setAttribute('aria-expanded', String(!open));
+      links.classList.toggle('sr-open', !open);
+    });
+    links.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      menu.setAttribute('aria-expanded', 'false');
+      links.classList.remove('sr-open');
+    }));
+  })();
+</script>
