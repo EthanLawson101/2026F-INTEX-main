@@ -1,4 +1,4 @@
-const CACHE_NAME = 'srca-field-app-v13';
+const CACHE_NAME = 'srca-field-app-v15';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './src-logo.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));

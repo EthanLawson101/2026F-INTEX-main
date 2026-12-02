@@ -4,16 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Meet Solomon Rise & Care Association, a Solomon Islands charity building opportunity through education, essential needs, and community-led employment.">
-  <meta name="theme-color" content="#f8f7f1">
+  <meta name="theme-color" content="#284d37">
   <title>About | Solomon Rise &amp; Care Association</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <%- include('partials/header') %>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="/" aria-label="Solomon Rise and Care Association home">
+        <span class="brand-mark" aria-hidden="true">SR&amp;C</span>
+        <span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link active" href="/about" aria-current="page">About</a>
+        <a class="nav-link" href="/explore">Explore</a>
+        <a class="nav-link" href="/explore-map">Impact Map</a>
+        <a class="nav-link" href="/contact">Contact</a>
+        <a class="nav-button nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a>
+        <a class="nav-link" href="/our-work">Our Work</a>
+        <% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="nav-button" href="/admin">Admin Dashboard</a><a class="nav-button" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="nav-button" href="/account">My Account</a><a class="nav-button" href="/logout">Log Out</a><% } else { %><a class="nav-button" href="/signin">Sign In</a><% } %>
+      </nav>
+    </div>
+  </header>
 
   <main id="main">
     <section class="hero page-shell">
