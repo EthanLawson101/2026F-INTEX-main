@@ -97,11 +97,6 @@
     .form-status { min-height:17px; margin:10px 0 0; color:var(--forest); font-size:10px; }
     .review-note { margin:15px 0 0; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:9px; line-height:1.55; }
 
-    footer { padding:25px 0; color:rgba(255,255,255,.82); background:#26382d; }
-    .footer-row { display:flex; align-items:center; justify-content:space-between; gap:20px; }
-    .footer-row p { margin:0; font-size:10px; line-height:1.65; }
-    .footer-row a { color:white; font-size:11px; }
-    .footer-bottom { display:flex; justify-content:space-between; gap:15px; margin-top:17px; padding-top:12px; border-top:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.57); font-size:9px; }
     :focus-visible { outline:3px solid #d9c078; outline-offset:3px; }
 
     @media (max-width:900px) {
@@ -136,7 +131,6 @@
       .form-fields { grid-template-columns:1fr; }
       .field.full { grid-column:auto; }
       .form-card { padding:17px; }
-      .footer-row,.footer-bottom { align-items:flex-start; flex-direction:column; }
     }
     @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none!important; } }
   </style>
@@ -154,7 +148,7 @@
       <div class="wrap">
         <div class="section-top"><h2 id="featured-title">Featured businesses &amp; projects</h2><p>These examples use the photos provided for the draft. Confirm the details and public photo permissions before publishing listings.</p></div>
         <div class="feature-grid">
-          <article class="feature"><img src="/assets/Small business classes.jpg" alt="Community members attending a small business class"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
+          <article class="feature"><img src="/assets/small-business-classes.jpg" alt="Community members attending a small business class"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
           <article class="feature"><img src="/assets/project-team.jpg" alt="A local team working on a construction project"><div class="feature-content"><span class="feature-type">Community project</span><h3>Building together</h3><p>Project work that supports safer homes.</p></div></article>
           <article class="feature"><img src="/assets/office-team.jpg" alt="Community members gathered for a meeting"><div class="feature-content"><span class="feature-type">Community</span><h3>Learning together</h3><p>People sharing knowledge and support.</p></div></article>
           <article class="feature"><img src="/assets/shoreline.jpg" alt="Homes and a wooden pier beside the water"><div class="feature-content"><span class="feature-type">Local places</span><h3>Island communities</h3><p>Explore places where community life happens.</p></div></article>
@@ -231,7 +225,7 @@
     </section>
   </main>
 
-  <footer><div class="wrap"><div class="footer-row"><p><strong>Solomon Rise and Care Association</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a><br>+677 715 0132 &nbsp;·&nbsp; +677 756 6868</p></div><div class="footer-bottom"><span>Rising Together, Caring Forever</span><span>© Solomon Rise and Care Association</span></div></div></footer>
+  <%- include('partials/footer') %>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>

@@ -2,6 +2,9 @@ const express = require('express');
 const path = require('path');
 
 const app = express();
+const express = require('express');
+const path = require('path');
+const db = require('./db');  
 const port = process.env.PORT || 3000;
 
 app.set('view engine', 'ejs');
@@ -16,13 +19,16 @@ app.use((req, res, next) => {
 });
 
 app.get('/', (req, res) => res.render('home'));
-app.get('/home', (req, res) => res.render('index'));
+app.get('/home', (req, res) => res.redirect(301, '/'));
 app.get('/about', (req, res) => res.render('about'));
 app.get('/get-involved', (req, res) => res.render('get-involved'));
 app.get('/donate', (req, res) => res.render('donate'));
 app.get("/explore-map", (req, res) => {
   res.render("explore-map");
 });
+
+app.use(express.urlencoded({ extended: false }));
+app.use(require('./fieldEntries'));    
 
 app.get('/explore', (req, res) => res.render('explore'));
 app.get('/contact', (req, res) => {
@@ -49,6 +55,17 @@ app.post("/inquiry", (req, res) => {
     }
 
     res.send("Form reached the server. This test did not save the inquiry.");
+});
+
+// ← ADD: quick check that the website can reach the database
+app.get('/health/db', async (req, res) => {
+  try {
+    const result = await db('pillar').count('* as total').first();
+    res.send('Database connected. Pillars: ' + result.total);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Database connection failed');
+  }
 });
 
 module.exports = app;
